@@ -46,9 +46,6 @@ Open <http://127.0.0.1:8000/>. Register a citizen account through the site. Sign
 
 The local SQLite database and uploaded evidence are excluded from Git. The project uses local development settings and placeholder configuration; configure secrets, hosts, HTTPS, secure file storage/scanning, audit controls, backups, privacy and legal safeguards, and deployment settings before any production use. Treat evidence as sensitive and use synthetic data for demonstrations.
 
-## GitHub checklist
+## Screenshot
 
-- Keep `.venv/`, `db.sqlite3`, uploaded `media/`, and environment files out of commits (covered by `.gitignore`).
-- Use only synthetic demonstration records and screenshots.
-- Replace this section with screenshots captured from a running local demo before publishing; do not use mockups as product screenshots.
-- Review settings and remove any real user data before pushing.
+![CaseDesk admin dashboard](dashboard.png.png)
