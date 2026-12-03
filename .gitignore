@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Django local files
+db.sqlite3
+media/
+staticfiles/
+
+# Local environment and secrets
+.env
+.env.*

@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create a Citizen Account</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body class="auth-page">
+    <button class="auth-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">◐</button>
+    <main class="auth-card">
+        <p class="eyebrow">Crime Reporting System</p>
+        <h1>Create your account</h1>
+        <p class="page-intro">Registration creates a Citizen account.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">
+            Already registered?
+            <a href="{% url 'login' %}">Sign in</a>
+        </p>
+    </main>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const button = document.querySelector('.auth-theme-toggle');
+            if (localStorage.getItem('crime-portal-theme') === 'dark') root.dataset.theme = 'dark';
+            const sync = () => button.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+            sync();
+            button.addEventListener('click', () => {
+                root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem('crime-portal-theme', root.dataset.theme);
+                sync();
+            });
+        })();
+    </script>
+</body>
+</html>

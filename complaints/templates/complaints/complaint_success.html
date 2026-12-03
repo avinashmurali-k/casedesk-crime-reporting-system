@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Submitted</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="success-page">
+        <section class="success-card">
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <p class="eyebrow">Report received</p>
+            <h1>Complaint submitted</h1>
+            <p>
+                Your report has been received and saved with the status
+                <span class="status-badge status-submitted">Submitted</span>.
+            </p>
+
+            {% if complaint %}
+                <div class="reference-callout">
+                    <span>Reference code</span>
+                    <strong>{{ complaint.reference_code }}</strong>
+                    <p>Keep this code to identify your report.</p>
+                </div>
+            {% endif %}
+
+            <div class="success-actions">
+                <a class="button-link" href="{% url 'my_complaints' %}">
+                    Track my complaints
+                </a>
+                <a class="secondary-link" href="{% url 'submit_complaint' %}">
+                    Submit another complaint
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

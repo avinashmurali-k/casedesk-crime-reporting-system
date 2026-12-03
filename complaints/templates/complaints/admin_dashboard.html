@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="dashboard-page">
+        <div class="dashboard-heading"><div><p class="eyebrow">ADMINISTRATION / OVERVIEW</p><h1>Good day, {{ request.user.username }}</h1><p class="page-intro">Here’s the latest activity across your reporting system.</p></div><a class="button-link" href="/admin/">Manage records <span aria-hidden="true">↗</span></a></div>
+
+        <section class="stats-grid" aria-label="Complaint totals">
+            <article class="stat-card stat-total">
+                <p class="stat-label">All complaints</p>
+                <p class="stat-number">{{ total_complaints }}</p>
+                <a class="stat-action" href="/admin/complaints/complaint/">
+                    View all complaints
+                </a>
+            </article>
+
+            <article class="stat-card">
+                <p class="stat-label">Assigned</p>
+                <p class="stat-number">{{ assigned_complaints }}</p>
+                <a class="stat-action" href="/admin/complaints/complaint/?assigned_officer__isnull=False">
+                    View assigned
+                </a>
+            </article>
+
+            <article class="stat-card">
+                <p class="stat-label">Awaiting assignment</p>
+                <p class="stat-number">{{ unassigned_complaints }}</p>
+                <a class="stat-action" href="/admin/complaints/complaint/?assigned_officer__isnull=True">
+                    Assign an Officer
+                </a>
+            </article>
+
+            {% for item in status_counts %}
+                <article class="stat-card">
+                    <p class="stat-label">{{ item.label }}</p>
+                    <p class="stat-number">{{ item.count }}</p>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="recent-section workload-section">
+            <div class="section-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent complaints</h2><p>Most recently submitted reports across the system.</p></div><a href="/admin/complaints/complaint/">View all records <span aria-hidden="true">→</span></a></div>
+            {% if recent_complaints %}
+                <div class="table-scroll"><table class="workload-table recent-table"><thead><tr><th>Case</th><th>Citizen</th><th>Submitted</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody>
+                {% for complaint in recent_complaints %}<tr><td><strong>{{ complaint.title }}</strong><small class="table-ref">{{ complaint.reference_code }}</small></td><td>{{ complaint.citizen.username }}</td><td>{{ complaint.created_at|date:"M j, Y" }}</td><td>{{ complaint.assigned_officer.username|default:"Unassigned" }}</td><td><span class="status-badge status-{{ complaint.status|lower }}">{{ complaint.get_status_display }}</span></td><td><a href="/admin/complaints/complaint/{{ complaint.id }}/change/" aria-label="Open {{ complaint.reference_code }}">↗</a></td></tr>{% endfor %}
+                </tbody></table></div>
+            {% else %}<p class="empty-inline">No complaints have been submitted yet.</p>{% endif %}
+        </section>
+
+        <section class="analytics-card" aria-labelledby="status-chart-title">
+            <div class="analytics-heading">
+                <div><p class="eyebrow">Case analytics</p><h2 id="status-chart-title">Reports by status</h2></div>
+                <span class="chart-caption">Current workload</span>
+            </div>
+            <div class="status-chart" role="img" aria-label="Complaint counts by status">
+                {% for item in status_counts %}
+                    <div class="chart-row" data-label="{{ item.label }}" data-value="{{ item.count }}">
+                        <span class="chart-label">{{ item.label }}</span>
+                        <span class="chart-track"><span class="chart-bar"></span></span>
+                        <strong class="chart-value">{{ item.count }}</strong>
+                    </div>
+                {% empty %}
+                    <p>No status data is available yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if messages %}
+            <div class="message-list">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="workload-section">
+            <h2>Assign unassigned complaints</h2>
+            {% if unassigned_list %}
+                <div class="table-scroll">
+                    <table class="workload-table">
+                        <thead><tr><th>Reference</th><th>Title</th><th>Citizen</th><th>Assign officer</th></tr></thead>
+                        <tbody>
+                        {% for complaint in unassigned_list %}
+                            <tr>
+                                <td>{{ complaint.reference_code }}</td>
+                                <td>{{ complaint.title }}</td>
+                                <td>{{ complaint.citizen.username }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'assign_complaint' complaint.id %}">
+                                        {% csrf_token %}
+                                        <select name="officer" required>
+                                            <option value="">Select officer</option>
+                                            {% for officer in officers %}
+                                                <option value="{{ officer.id }}">{{ officer.username }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit">Assign</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>There are no unassigned complaints.</p>
+            {% endif %}
+        </section>
+
+        <section class="workload-section">
+            <h2>Officer workload</h2>
+            <p>Assigned complaint count for each Officer account.</p>
+
+            {% if officer_workloads %}
+                <div class="table-scroll">
+                    <table class="workload-table">
+                        <thead>
+                            <tr>
+                                <th>Officer</th>
+                                <th>Assigned complaints</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for officer in officer_workloads %}
+                                <tr>
+                                    <td>{{ officer.username }}</td>
+                                    <td>{{ officer.complaint_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No Officer accounts have been created yet.</p>
+            {% endif %}
+        </section>
+    </main>
+    <script>
+        (() => {
+            const rows = [...document.querySelectorAll('.chart-row')];
+            const max = Math.max(1, ...rows.map(row => Number(row.dataset.value) || 0));
+            rows.forEach(row => {
+                row.querySelector('.chart-bar').style.width = `${Math.max(4, (Number(row.dataset.value) / max) * 100)}%`;
+            });
+        })();
+    </script>
+</body>
+</html>

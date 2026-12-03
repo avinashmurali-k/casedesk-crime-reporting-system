@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="dashboard-page">
+        <p class="eyebrow">Citizen workspace</p>
+        <div class="list-heading">
+            <div>
+                <h1>My Complaints</h1>
+                <p class="page-intro">View your reports and follow their current status.</p>
+            </div>
+            <a class="button-link" href="{% url 'submit_complaint' %}">
+                Submit a complaint
+            </a>
+        </div>
+
+        <section class="summary-card">
+            <span class="summary-label">Your reports</span>
+            <strong class="summary-number">{{ complaints|length }}</strong>
+        </section>
+
+        {% if complaints %}
+            <div class="table-scroll">
+                <table class="citizen-complaints-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Title</th>
+                            <th>Incident date</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.reference_code }}</td>
+                                <td>
+                                    <a href="{% url 'citizen_complaint_detail' complaint.id %}">
+                                        {{ complaint.title }}
+                                    </a>
+                                </td>
+                                <td>{{ complaint.incident_date }}</td>
+                                <td>{{ complaint.location }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ complaint.status|lower }}">
+                                        {{ complaint.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ complaint.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <section class="empty-state">
+                <h2>No complaints yet</h2>
+                <p>Your submitted reports will appear here.</p>
+                <a class="button-link" href="{% url 'submit_complaint' %}">
+                    Submit your first complaint
+                </a>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<aside class="app-sidebar" aria-label="Main navigation">
+    <a class="site-brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">CR</span><span>Case<span class="brand-light">desk</span><small>CRIME REPORTING SYSTEM</small></span></a>
+    <div class="sidebar-section-label">WORKSPACE</div>
+    <nav class="sidebar-links">
+        <a href="{% url 'home' %}"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</a>
+        {% if request.user.role == "CITIZEN" %}
+            <a href="{% url 'submit_complaint' %}"><span class="nav-icon" aria-hidden="true">＋</span>Report an incident</a>
+            <a href="{% url 'my_complaints' %}"><span class="nav-icon" aria-hidden="true">▤</span>My reports</a>
+        {% elif request.user.role == "OFFICER" %}
+            <a href="{% url 'officer_complaints' %}"><span class="nav-icon" aria-hidden="true">▤</span>Assigned cases</a>
+        {% elif request.user.role == "ADMIN" %}
+            <a href="{% url 'admin_dashboard' %}"><span class="nav-icon" aria-hidden="true">▦</span>Dashboard</a>
+            <a href="/admin/"><span class="nav-icon" aria-hidden="true">⚙</span>Manage records</a>
+        {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-mark">i</span><span>For emergencies, contact your local emergency services.</span></div>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">◐</span><span class="theme-toggle-label">Dark mode</span></button>
+        <div class="sidebar-user"><span class="avatar">{{ request.user.username|slice:":1"|upper }}</span><span class="user-meta"><strong>{{ request.user.username }}</strong><small>{{ request.user.get_role_display|default:request.user.role|title }}</small></span>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="signout-button" aria-label="Sign out" title="Sign out">↗</button></form>
+        </div>
+    </div>
+</aside>
+
+<aside class="help-widget" aria-label="CrimeAssist help">
+    <section class="help-panel" id="help-panel" hidden>
+        <header><strong>CrimeAssist</strong><button type="button" class="help-close" aria-label="Close help">×</button></header>
+        <p class="help-welcome">Hi! Choose a topic or ask about using the reporting portal.</p>
+        <div class="help-quick-links">
+            <button type="button" data-help="report">How do I report an incident?</button><button type="button" data-help="track">How can I track my report?</button><button type="button" data-help="status">What do report statuses mean?</button><button type="button" data-help="emergency">I need emergency help</button>
+        </div>
+        <form class="help-form"><label class="visually-hidden" for="help-question">Ask a question</label><input id="help-question" type="text" placeholder="Type a question…" autocomplete="off"><button type="submit" aria-label="Send question">Send</button></form>
+        <p class="help-answer" aria-live="polite"></p>
+    </section>
+    <button type="button" class="help-launcher" aria-expanded="false" aria-controls="help-panel"><span aria-hidden="true">✦</span> Help</button>
+</aside>
+
+<script>
+(() => {
+    const root = document.documentElement, themeButton = document.querySelector('.theme-toggle');
+    if (localStorage.getItem('crime-portal-theme') === 'dark') root.dataset.theme = 'dark';
+    const updateThemeButton = () => { if (!themeButton) return; const dark = root.dataset.theme === 'dark'; themeButton.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme'); themeButton.querySelector('.theme-toggle-label').textContent = dark ? 'Light mode' : 'Dark mode'; };
+    updateThemeButton(); themeButton?.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('crime-portal-theme', root.dataset.theme); updateThemeButton(); });
+    const launcher = document.querySelector('.help-launcher'), panel = document.querySelector('.help-panel'), answer = document.querySelector('.help-answer'), close = document.querySelector('.help-close'), input = document.querySelector('#help-question');
+    const showHelp = open => { panel.hidden = !open; launcher.setAttribute('aria-expanded', String(open)); if (open) input.focus(); };
+    launcher.addEventListener('click', () => showHelp(panel.hidden)); close.addEventListener('click', () => showHelp(false));
+    const replies = { report: 'Use “Report an incident” in the navigation, complete the details, and submit the form. You can attach JPG, PNG, or PDF evidence files.', track: 'Open “My reports” to see your reports, reference codes, statuses, and progress history.', status: 'Submitted means received. Under Review means an officer is reviewing it. Investigating means follow-up is underway. Resolved means the case has been closed.', emergency: 'If anyone is in immediate danger, contact your local emergency services now. This portal is not monitored for emergencies.', default: 'I can help with reporting an incident, tracking a report, or understanding statuses. Pick a topic above.' };
+    let timer; const respond = question => { const q = question.toLowerCase(), key = /emergency|danger|urgent|police now/.test(q) ? 'emergency' : /track|status|progress|where.*report/.test(q) ? 'track' : /status|mean|review|resolved/.test(q) ? 'status' : /report|submit|file|complaint/.test(q) ? 'report' : 'default'; clearTimeout(timer); answer.classList.add('is-typing'); answer.innerHTML = '<span class="typing-indicator" role="status" aria-label="CrimeAssist is typing"><span></span><span></span><span></span></span>'; timer = setTimeout(() => { answer.textContent = replies[key]; answer.classList.remove('is-typing'); }, 700); };
+    document.querySelectorAll('[data-help]').forEach(button => button.addEventListener('click', () => respond(button.dataset.help)));
+    document.querySelector('.help-form').addEventListener('submit', event => { event.preventDefault(); if (input.value.trim()) respond(input.value.trim()); input.value = ''; });
+    document.querySelectorAll('.sidebar-links a').forEach(link => { if (link.pathname === window.location.pathname) { document.querySelectorAll('.sidebar-links a').forEach(item => item.classList.remove('is-active')); link.classList.add('is-active'); } });
+})();
+</script>

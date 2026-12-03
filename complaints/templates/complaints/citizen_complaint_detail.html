@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaint Details</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="content-page detail-page">
+        <p class="eyebrow">Citizen workspace</p>
+        <div class="detail-heading">
+            <div>
+                <h1>My Complaint Details</h1>
+                <p class="page-intro">Review your report and its current progress.</p>
+            </div>
+            <span class="status-badge status-{{ complaint.status|lower }}">
+                {{ complaint.get_status_display }}
+            </span>
+        </div>
+
+        <section class="detail-card">
+            <h2>{{ complaint.title }}</h2>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Reference code</span>
+                    <span>{{ complaint.reference_code }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Incident date</span>
+                    <span>{{ complaint.incident_date }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Location</span>
+                    <span>{{ complaint.location }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Submitted</span>
+                    <span>{{ complaint.created_at }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Last updated</span>
+                    <span>{{ complaint.updated_at }}</span>
+                </div>
+            </div>
+
+            <div class="description-panel">
+                <h3>Description</h3>
+                <p>{{ complaint.description }}</p>
+            </div>
+
+            <section class="history-section">
+                <h3>Status history</h3>
+
+                {% if complaint.status_history.all %}
+                    <ol class="history-list">
+                        {% for item in complaint.status_history.all %}
+                            <li class="history-item">
+                                <div class="history-heading">
+                                    {% if item.previous_status %}
+                                        <span>{{ item.get_previous_status_display }}</span>
+                                        <span aria-hidden="true">→</span>
+                                    {% else %}
+                                        <span>Report submitted</span>
+                                        <span aria-hidden="true">→</span>
+                                    {% endif %}
+                                    <span class="status-badge status-{{ item.new_status|lower }}">
+                                        {{ item.get_new_status_display }}
+                                    </span>
+                                </div>
+                                <p class="history-meta">
+                                    {{ item.created_at }}
+                                    {% if item.changed_by %}
+                                        · Updated by {{ item.changed_by.username }}
+                                    {% endif %}
+                                </p>
+                                {% if item.note %}
+                                    <p>{{ item.note }}</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p>No status history has been recorded for this report yet.</p>
+                {% endif %}
+            </section>
+        </section>
+
+        <p class="detail-back">
+            <a href="{% url 'my_complaints' %}">← Back to my complaints</a>
+        </p>
+    </main>
+</body>
+</html>

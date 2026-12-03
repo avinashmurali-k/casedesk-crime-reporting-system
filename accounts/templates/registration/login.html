@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body class="auth-page">
+    <button class="auth-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">◐</button>
+    <main class="auth-card">
+        <p class="eyebrow">Crime Reporting System</p>
+        <h1>Welcome back</h1>
+        <p class="page-intro">Sign in to continue to your account.</p>
+
+        {% if form.errors %}
+            <p class="form-error">Your username or password was incorrect. Please try again.</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <p class="form-error">{{ form.non_field_errors }}</p>
+            {% endif %}
+            <p>
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </p>
+            <p>
+                <label for="id_password">Password</label>
+                <span class="password-field">
+                    {{ form.password }}
+                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                            <circle cx="12" cy="12" r="3" />
+                            <path class="eye-slash" d="m3 3 18 18" />
+                        </svg>
+                    </button>
+                </span>
+                {{ form.password.errors }}
+            </p>
+            <button type="submit">Sign in</button>
+        </form>
+
+        <p class="auth-switch">
+            New citizen?
+            <a href="{% url 'register' %}">Create an account</a>
+        </p>
+    </main>
+    <script>
+        (() => {
+            const password = document.getElementById("id_password");
+            const toggle = document.querySelector(".password-toggle");
+            if (!password || !toggle) return;
+
+            toggle.addEventListener("click", () => {
+                const reveal = password.type === "password";
+                password.type = reveal ? "text" : "password";
+                toggle.setAttribute("aria-pressed", String(reveal));
+                toggle.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+            });
+        })();
+    </script>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const button = document.querySelector('.auth-theme-toggle');
+            if (localStorage.getItem('crime-portal-theme') === 'dark') root.dataset.theme = 'dark';
+            const sync = () => {
+                const dark = root.dataset.theme === 'dark';
+                button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+            };
+            sync();
+            button.addEventListener('click', () => {
+                root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem('crime-portal-theme', root.dataset.theme);
+                sync();
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Reporting Home</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="home-page">
+        <p class="eyebrow">{{ role_name }} workspace</p>
+        <h1>Welcome, {{ request.user.username }}</h1>
+        <p class="home-intro">
+            Choose an action below to continue in the Crime Reporting System.
+        </p>
+
+        {% if request.user.role == "CITIZEN" %}
+            <section class="action-grid">
+                <article class="action-card">
+                    <h2>Report an incident</h2>
+                    <p>Submit a new complaint for review.</p>
+                    <a class="button-link" href="{% url 'submit_complaint' %}">
+                        Submit a complaint
+                    </a>
+                </article>
+
+                <article class="action-card">
+                    <h2>Track your reports</h2>
+                    <p>Review your submitted complaints and their current statuses.</p>
+                    <a class="button-link" href="{% url 'my_complaints' %}">
+                        View my complaints
+                    </a>
+                </article>
+            </section>
+
+        {% elif request.user.role == "OFFICER" %}
+            <section class="action-grid">
+                <article class="action-card">
+                    <h2>Review reports</h2>
+                    <p>Search complaints, review their details, and update statuses.</p>
+                    <a class="button-link" href="{% url 'officer_complaints' %}">
+                        Open complaint list
+                    </a>
+                </article>
+            </section>
+
+        {% elif request.user.role == "ADMIN" %}
+            <section class="action-grid">
+                <article class="action-card">
+                    <h2>System overview</h2>
+                    <p>See complaint totals and counts by status.</p>
+                    <a class="button-link" href="{% url 'admin_dashboard' %}">
+                        View dashboard
+                    </a>
+                </article>
+
+                <article class="action-card">
+                    <h2>Manage records</h2>
+                    <p>Manage users, groups, and complaint records.</p>
+                    <a class="button-link" href="/admin/">
+                        Open Django admin
+                    </a>
+                </article>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Details</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="content-page detail-page">
+        {% if messages %}
+            <div class="message-list">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <p class="eyebrow">Officer workspace</p>
+        <div class="detail-heading">
+            <div>
+                <h1>Complaint Details</h1>
+                <p class="page-intro">Review the report information and current progress.</p>
+            </div>
+            <span class="status-badge status-{{ complaint.status|lower }}">
+                {{ complaint.get_status_display }}
+            </span>
+        </div>
+
+        <section class="detail-card">
+            <h2>{{ complaint.title }}</h2>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Reference code</span>
+                    <span>{{ complaint.reference_code }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Citizen</span>
+                    <span>{{ complaint.citizen.username }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Incident date</span>
+                    <span>{{ complaint.incident_date }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Location</span>
+                    <span>{{ complaint.location }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Submitted</span>
+                    <span>{{ complaint.created_at }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Last updated</span>
+                    <span>{{ complaint.updated_at }}</span>
+                </div>
+            </div>
+
+            <div class="description-panel">
+                <h3>Description</h3>
+                <p>{{ complaint.description }}</p>
+            </div>
+
+            <div class="description-panel">
+                <h3>Victim information</h3>
+                <p>{{ complaint.victim_details|default:"Not provided." }}</p>
+            </div>
+            <div class="description-panel">
+                <h3>Suspect information</h3>
+                <p>{{ complaint.suspect_details|default:"Not provided." }}</p>
+            </div>
+            <section class="history-section">
+                <h3>Evidence attachments</h3>
+                {% if complaint.evidence_items.all %}
+                    <ul>
+                    {% for item in complaint.evidence_items.all %}
+                        <li><a href="{% url 'download_evidence' item.id %}">Download evidence file</a> — {{ item.uploaded_at }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No evidence files attached.</p>
+                {% endif %}
+            </section>
+
+            <section class="status-edit-panel">
+                <h3>Update complaint status</h3>
+                <p>Choose the new status and add an optional note for the Citizen.</p>
+
+                <form
+                    method="post"
+                    action="{% url 'update_complaint_status' complaint.id %}"
+                    class="detail-status-form"
+                >
+                    {% csrf_token %}
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        {% for value, label in complaint.Status.choices %}
+                            <option value="{{ value }}" {% if complaint.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="note">Update note (optional)</label>
+                    <textarea
+                        id="note"
+                        name="note"
+                        rows="4"
+                        maxlength="2000"
+                        placeholder="Add a short progress update"
+                    ></textarea>
+
+                    <button type="submit">Save status update</button>
+                </form>
+            </section>
+
+            <section class="history-section">
+                <h3>Status history</h3>
+
+                {% if complaint.status_history.all %}
+                    <ol class="history-list">
+                        {% for item in complaint.status_history.all %}
+                            <li class="history-item">
+                                <div class="history-heading">
+                                    {% if item.previous_status %}
+                                        <span>{{ item.get_previous_status_display }}</span>
+                                        <span aria-hidden="true">→</span>
+                                    {% else %}
+                                        <span>Report submitted</span>
+                                        <span aria-hidden="true">→</span>
+                                    {% endif %}
+                                    <span class="status-badge status-{{ item.new_status|lower }}">
+                                        {{ item.get_new_status_display }}
+                                    </span>
+                                </div>
+                                <p class="history-meta">
+                                    {{ item.created_at }}
+                                    {% if item.changed_by %}
+                                        · Updated by {{ item.changed_by.username }}
+                                    {% endif %}
+                                </p>
+                                {% if item.note %}
+                                    <p>{{ item.note }}</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p>No status history has been recorded for this report yet.</p>
+                {% endif %}
+            </section>
+        </section>
+
+        <p class="detail-back">
+            <a href="{% url 'officer_complaints' %}">← Back to complaints</a>
+        </p>
+    </main>
+</body>
+</html>

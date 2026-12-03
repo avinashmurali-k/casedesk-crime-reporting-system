@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit a Complaint</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="content-page">
+        <p class="eyebrow">Citizen workspace</p>
+        <h1>Submit a Complaint</h1>
+        <p class="page-intro">
+            Share the incident details below. Your report will be saved as Submitted.
+        </p>
+
+        <section class="form-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <p><label for="evidence">Evidence files (optional; JPG, PNG, PDF; max 5 MB each)</label><input type="file" id="evidence" name="evidence" accept=".jpg,.jpeg,.png,.pdf" multiple></p>
+                <button type="submit">Submit complaint</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Complaints</title>
+    <link rel="stylesheet" href="{% static 'complaints/style.css' %}">
+</head>
+<body>
+    {% include "complaints/navigation.html" %}
+
+    <main class="dashboard-page">
+        <p class="eyebrow">Officer workspace</p>
+        <h1>Complaints for Review</h1>
+
+        <form method="get" class="filter-panel">
+            <div class="filter-field">
+                <label for="q">Search complaints</label>
+                <input
+                    type="search"
+                    id="q"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Reference code, title, location, or citizen"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="status">Filter by status</label>
+                <select id="status" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Search</button>
+            <a class="clear-filter" href="{% url 'officer_complaints' %}">Clear filters</a>
+        </form>
+
+        {% if complaints %}
+            <div class="table-scroll">
+                <table class="complaints-table officer-list-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Title</th>
+                            <th>Citizen</th>
+                            <th>Incident date</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                            <th>Current status</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.reference_code }}</td>
+                                <td>
+                                    <a href="{% url 'officer_complaint_detail' complaint.id %}">
+                                        {{ complaint.title }}
+                                    </a>
+                                </td>
+                                <td>{{ complaint.citizen.username }}</td>
+                                <td>{{ complaint.incident_date }}</td>
+                                <td>{{ complaint.location }}</td>
+                                <td>{{ complaint.description }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ complaint.status|lower }}">
+                                        {{ complaint.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ complaint.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-bar">
+                <p>
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }} complaints
+                </p>
+
+                <nav class="pagination-links" aria-label="Complaint pages">
+                    {% if page_obj.has_previous %}
+                        <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% else %}
+            <section class="empty-state">
+                <h2>No complaints found</h2>
+                <p>Try a different reference code, search term, or status filter.</p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
